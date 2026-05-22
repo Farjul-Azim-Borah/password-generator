@@ -11,22 +11,48 @@ function App() {
 
 
   const generatePassword = useCallback(() => {
-    let pass = ""
-    let str = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+    const getRandomIndex = (max) => {
+      const randomBuffer = new Uint32Array(1);
+      window.crypto.getRandomValues(randomBuffer);
+      return randomBuffer[0] % max;
+    };
 
-    if(numberAllowed){
-      str += "0123456789"
-    }
-    if(charAllowed){
-      str += "!@#$%^&*():?{}/><-_=+"
-    }
-    for(let i = 0; i < length; i++){
-      const char = Math.floor(Math.random()*str.length + 1)
-      pass += str.charAt(char)
+    const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+    const numbers = "0123456789";
+    const specials = "!@#$%^&*():?{}/><-_=+";
+
+    let pool = letters;
+    let pass = ""; 
+
+    pass += letters[getRandomIndex(letters.length)];
+
+    if (numberAllowed) {
+      pass += numbers[getRandomIndex(numbers.length)];
+      pool += numbers;
     }
 
-    setPassword(pass)
-  }, [length, charAllowed, numberAllowed]) 
+    if (charAllowed) {
+      pass += specials[getRandomIndex(specials.length)];
+      pool += specials;
+    }
+
+    const remainingLength = Math.max(0, length - pass.length);
+    for (let i = 0; i < remainingLength; i++) {
+      pass += pool[getRandomIndex(pool.length)];
+    }
+
+    let shuffledPass = "";
+
+    while (pass.length > 0) {
+      const randomIndex = getRandomIndex(pass.length);
+
+      shuffledPass += pass[randomIndex];
+
+      pass = pass.slice(0, randomIndex) + pass.slice(randomIndex + 1);
+    }
+
+    setPassword(shuffledPass);
+  }, [length, charAllowed, numberAllowed]);
 
 
   useEffect(() => {
